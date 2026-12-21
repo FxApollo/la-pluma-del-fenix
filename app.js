@@ -89,7 +89,7 @@ const RELATOS = [
         bg: "#120e14",
         accent: "#d97736",
         parrafos: [
-          "Es 27 de diciembre del 2026, En 10 minutos me iré. Estoy sentado frente a las puertas del templo, sostengo una hoja de viejos poemas y mi celular, en él solo veo una foto: eres tu, sin flores"
+          "Es 27 de diciembre del 2026, en 10 minutos me iré. Estoy sentado frente a las puertas del templo, sostengo una hoja de viejos poemas y mi celular, en él solo veo una foto: eres tú, sin flores"
         ]
       }
     ]
@@ -115,7 +115,9 @@ let ultimoScroll = 0;
 function renderizarMenu() {
   const grid = document.getElementById('grid-relatos');
   grid.innerHTML = RELATOS.map(relato => `
-    <article class="tarjeta-relato" style="--color-relato: ${relato.colorTema}" onclick="abrirRelato('${relato.id}')">
+    <article class="tarjeta-relato" style="--color-relato: ${relato.colorTema}" role="button" tabindex="0"
+             onclick="abrirRelato('${relato.id}')"
+             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); abrirRelato('${relato.id}'); }">
       <div>
         <div class="tarjeta-meta">${relato.etiqueta}</div>
         <h3>${relato.titulo}</h3>
@@ -156,7 +158,7 @@ function abrirRelato(id) {
 
   lector.innerHTML = relato.escenas.map(escena => {
     const imgHTML = escena.imagen
-      ? `<img src="${escena.imagen}" alt="${escena.titulo}" class="ilustracion-escena">`
+      ? `<img src="${escena.imagen}" alt="${escena.titulo}" class="ilustracion-escena" width="1080" height="602" loading="lazy" decoding="async">`
       : '';
     const alInicio = escena.posicionImagen === 'inicio';
 
@@ -185,7 +187,7 @@ function abrirRelato(id) {
         activarEscena(entry.target);
       }
     });
-  }, { threshold: 0.45 });
+  }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 }); // Activa la escena que cruza el centro, sin importar su largo
 
   document.querySelectorAll('.escena').forEach(escena => observer.observe(escena));
 
@@ -236,7 +238,6 @@ window.addEventListener('scroll', () => {
 
   if (scrollActual > ultimoScroll && scrollActual > 120) {
     navbar.classList.add('nav-oculta');
-    document.getElementById('panel-buscador').classList.remove('abierto');
   } else {
     navbar.classList.remove('nav-oculta');
   }
@@ -262,16 +263,20 @@ function crossfadeAudio(nuevaUrl, titulo) {
 
   entrante.src = nuevaUrl;
   entrante.volume = 0;
-  entrante.play().catch(e => console.log("Esperando interacción:", e));
+  entrante.play().catch(e => {
+    console.log("Esperando interacción:", e);
+    if (urlActual === nuevaUrl) urlActual = ""; // Permite reintentar en la siguiente escena
+  });
 
   clearInterval(fadeInterval);
+  const volumenInicial = saliente.volume;
   let paso = 0;
   const pasosTotales = 25;
   fadeInterval = setInterval(() => {
     paso++;
     const progreso = paso / pasosTotales;
     entrante.volume = muteado ? 0 : Math.min(0.85, progreso * 0.85);
-    saliente.volume = muteado ? 0 : Math.max(0, (1 - progreso) * 0.85);
+    saliente.volume = muteado ? 0 : Math.max(0, (1 - progreso) * volumenInicial);
 
     if (paso >= pasosTotales) {
       clearInterval(fadeInterval);
@@ -313,49 +318,6 @@ function toggleMute() {
   } else {
     document.getElementById('pista-actual').textContent = 'Elige un relato';
   }
-}
-
-function toggleBuscador() {
-  document.getElementById('panel-buscador').classList.toggle('abierto');
-}
-
-async function buscarAudius(e) {
-  if (e.key !== 'Enter') return;
-  const query = e.target.value.trim();
-  if (!query) return;
-
-  const contenedor = document.getElementById('resultados-musica');
-  contenedor.innerHTML = '<div class="estado-busqueda">Buscando pistas sin anuncios...</div>';
-
-  try {
-    const res = await fetch(`https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=LaPlumaDelFenix`);
-    const json = await res.json();
-    const tracks = json.data.slice(0, 8);
-
-    if (!tracks.length) {
-      contenedor.innerHTML = '<div class="estado-busqueda">Sin resultados. Prueba otra palabra.</div>';
-      return;
-    }
-
-    contenedor.innerHTML = tracks.map(t => {
-      const streamUrl = `https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream?app_name=LaPlumaDelFenix`;
-      const tituloLimpio = `${t.user.name} - ${t.title}`.replace(/'/g, "");
-      return `
-        <div class="item-pista" onclick="probarPista('${streamUrl}', '${tituloLimpio}')">
-          <strong>${t.title}</strong>
-          <span>${t.user.name}</span>
-        </div>
-      `;
-    }).join('');
-  } catch (err) {
-    contenedor.innerHTML = '<div class="estado-busqueda" style="color: #e07a3f;">Error conectando al catálogo. Intenta de nuevo.</div>';
-  }
-}
-
-function probarPista(url, titulo) {
-  muteado = false;
-  document.getElementById('btn-mute').textContent = 'Silenciar';
-  crossfadeAudio(url, titulo);
 }
 
 // Inicializar el menú al cargar
