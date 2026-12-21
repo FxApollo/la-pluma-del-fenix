@@ -4,6 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>La Pluma del Fénix | Escritos</title>
+  <meta name="description" content="Relatos con música e ilustraciones que transforman la atmósfera mientras avanzas." />
+  <meta name="theme-color" content="#0c0b0e" />
+  <link rel="canonical" href="https://fxapollo.github.io/la-pluma-del-fenix/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+  <!-- Vista previa al compartir (WhatsApp, redes, etc.) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="La Pluma del Fénix" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="La Pluma del Fénix" />
+  <meta property="og:description" content="Relatos con música e ilustraciones que transforman la atmósfera mientras avanzas." />
+  <meta property="og:url" content="https://fxapollo.github.io/la-pluma-del-fenix/" />
+  <meta property="og:image" content="https://fxapollo.github.io/la-pluma-del-fenix/compartir.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Un lobezno mira la luna llena desde un claro del bosque" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
@@ -14,12 +33,15 @@
   <div id="prologo">
     <div class="emblema">fxapollo presenta</div>
     <h1>La Pluma del Fénix</h1>
-    <p>Relatos diseñados para leerse despacio. Sin anuncios ni cortes bruscos: cada escena transforma la atmósfera mientras avanzas.</p>
+    <p>Relatos sin anuncios ni cortes bruscos: cada escena transforma la atmósfera mientras avanzas.</p>
     <div class="acciones-prologo">
       <button class="btn-iniciar" onclick="comenzarExperiencia(true)">Entrar con sonido</button>
       <button class="btn-silencio" onclick="comenzarExperiencia(false)">Entrar en silencio</button>
     </div>
   </div>
+
+  <!-- Progreso de lectura -->
+  <div id="barra-progreso" class="oculto" aria-hidden="true"></div>
 
   <!-- Navbar inteligente (se oculta al bajar en la lectura) -->
   <header id="navbar">
@@ -29,6 +51,10 @@
     </div>
     <div class="controles">
       <span id="pista-actual">En silencio</span>
+      <div id="control-letra" class="oculto" role="group" aria-label="Tamaño de letra">
+        <button class="btn-pill" id="btn-letra-menos" onclick="cambiarLetra(-1)" aria-label="Reducir letra">A−</button>
+        <button class="btn-pill" id="btn-letra-mas" onclick="cambiarLetra(1)" aria-label="Aumentar letra">A+</button>
+      </div>
       <button class="btn-pill" id="btn-mute" onclick="toggleMute()">Silenciar</button>
     </div>
   </header>

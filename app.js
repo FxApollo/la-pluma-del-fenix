@@ -111,6 +111,56 @@ let fadeInterval = null;
 let observer = null;
 let ultimoScroll = 0;
 
+// ---------- Comodidad de lectura ----------
+const TAMANOS_LETRA = [0.8, 0.9, 1, 1.15, 1.3, 1.5];
+let nivelLetra = 2;
+try {
+  const guardado = parseInt(localStorage.getItem('nivelLetra'), 10);
+  if (TAMANOS_LETRA[guardado]) nivelLetra = guardado;
+} catch (e) { /* Almacenamiento bloqueado: se usa el tamaño normal */ }
+
+function aplicarLetra() {
+  document.documentElement.style.setProperty('--escala-letra', TAMANOS_LETRA[nivelLetra]);
+  document.getElementById('btn-letra-menos').disabled = nivelLetra === 0;
+  document.getElementById('btn-letra-mas').disabled = nivelLetra === TAMANOS_LETRA.length - 1;
+}
+
+function cambiarLetra(cambio) {
+  // Recordar el párrafo que se está leyendo para no perder el lugar
+  const centro = window.innerHeight / 2;
+  const ancla = window.scrollY < 40 ? null : [...document.querySelectorAll('.escena p')]
+    .find(p => p.getBoundingClientRect().bottom > centro);
+  const medir = () => {
+    const r = ancla.getBoundingClientRect();
+    return { top: r.top, alto: r.height };
+  };
+  const antes = ancla && medir();
+
+  nivelLetra = Math.min(TAMANOS_LETRA.length - 1, Math.max(0, nivelLetra + cambio));
+  aplicarLetra();
+  try { localStorage.setItem('nivelLetra', nivelLetra); } catch (e) { /* Sin almacenamiento */ }
+
+  if (ancla) {
+    const despues = medir();
+    const avance = Math.max(0, (centro - antes.top) / antes.alto);
+    window.scrollBy({ top: despues.top + avance * despues.alto - (antes.top + avance * antes.alto), behavior: 'instant' });
+  }
+  ultimoScroll = window.scrollY; // Evita que el navbar se oculte por este ajuste
+  actualizarProgreso();
+}
+
+function actualizarProgreso() {
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const avance = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
+  document.getElementById('barra-progreso').style.transform = `scaleX(${avance})`;
+}
+
+// Tiempo estimado a ritmo pausado (180 palabras por minuto)
+function minutosLectura(relato) {
+  const palabras = relato.escenas.flatMap(e => e.parrafos).join(' ').split(/\s+/).length;
+  return Math.max(1, Math.round(palabras / 180));
+}
+
 // Construir tarjetas del menú de relatos
 function renderizarMenu() {
   const grid = document.getElementById('grid-relatos');
@@ -119,7 +169,7 @@ function renderizarMenu() {
              onclick="abrirRelato('${relato.id}')"
              onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); abrirRelato('${relato.id}'); }">
       <div>
-        <div class="tarjeta-meta">${relato.etiqueta}</div>
+        <div class="tarjeta-meta">${relato.etiqueta} • ${minutosLectura(relato)} min</div>
         <h3>${relato.titulo}</h3>
         <p>${relato.sinopsis}</p>
       </div>
@@ -151,7 +201,7 @@ function abrirRelato(id) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 
   document.getElementById('vista-menu').classList.add('oculto');
-  document.getElementById('btn-volver').classList.remove('oculto');
+  ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.remove('oculto'));
 
   const lector = document.getElementById('vista-lector');
   lector.classList.remove('oculto');
@@ -205,6 +255,7 @@ function abrirRelato(id) {
 
   const primera = document.querySelector('.escena');
   if (primera) activarEscena(primera);
+  actualizarProgreso();
 }
 
 // Regresar del lector al menú de relatos
@@ -224,10 +275,11 @@ function volverAlMenu() {
 
   // Mostrar navbar y menú
   document.getElementById('navbar').classList.remove('nav-oculta');
-  document.getElementById('btn-volver').classList.add('oculto');
+  ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.add('oculto'));
   document.getElementById('vista-lector').classList.add('oculto');
   document.getElementById('vista-menu').classList.remove('oculto');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: sinMovimiento ? 'instant' : 'smooth' });
 }
 
 // Navbar inteligente: desaparece al bajar en la lectura, reaparece al subir o mover el mouse arriba
@@ -242,7 +294,9 @@ window.addEventListener('scroll', () => {
     navbar.classList.remove('nav-oculta');
   }
   ultimoScroll = scrollActual;
+  actualizarProgreso();
 });
+window.addEventListener('resize', () => { if (enLectura) actualizarProgreso(); });
 
 document.addEventListener('mousemove', (e) => {
   if (enLectura && e.clientY < 70) {
@@ -322,3 +376,4 @@ function toggleMute() {
 
 // Inicializar el menú al cargar
 renderizarMenu();
+aplicarLetra();
