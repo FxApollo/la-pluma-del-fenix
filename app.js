@@ -1,104 +1,98 @@
 // ==========================================
-// 1. BIBLIOTECA DE RELATOS (Edita aquí)
+// 1. BIBLIOTECA
+// Los relatos viven en la carpeta relatos/ (un archivo .md por relato) y su orden en relatos/indice.json.
+// Para añadir o editar un relato no hace falta tocar este archivo: ver README.md.
 // ==========================================
-const RELATOS = [
-  {
-    id: "plata",
-    titulo: "Plata",
-    etiqueta: "Fábula",
-    sinopsis: "Una fábula sobre el tiempo, la manada y lo que ocurre cuando se deja de mirar solo hacia adelante.",
-    colorTema: "#94a3b8",
-    escenas: [
-      {
-        titulo: "I. La Profecía",
-        imagen: "plata-1.jpg",
-        posicionImagen: "inicio",
-        pistaNombre: "Orange Warnings - Blood Red Sun",
-        audioUrl: "audio/Orange Warnings - Blood Red Sun.mp3",
-        bg: "#0b101b",
-        accent: "#94a3b8",
-        parrafos: [
-          "Nació bajo luna llena, la época en la que se recibían las profecías, así que se esperaba que el cachorro fuera un lobo líder, un lobo único… pero el lobo chamán ya había hablado: el lobezno moriría en 3 años, menos de la mitad del promedio de vida de cualquier lobo. Solo esa era la profecía.",
-          "Pese a ello, creció como cualquier otro cachorro en la manada, exceptuando las veces que los demás cuchicheaban “muerte” o “maldito”, o cómo a veces, en silencio, la lástima aparecía en los ojos de quien lo observaba; a veces incluso en los de su propia madre, quien luego de noche aullaba especialmente fuerte a la luna.",
-          "Ya al año se dio cuenta plenamente de su maldición. Era inevitable: moriría. Se había negado a creerlo completamente —quizá se confundió el chamán, quizá la profecía fallaría—, pero descorazonado vio cómo se cumplían una a una todas las demás profecías: vio cómo el invencible Patafuerte se quebraba ambas patas en una cacería, también vio cuando Ojogris, el alfa, se echó a dormir exactamente una luna llena y nunca más despertó…"
-        ]
-      },
-      {
-        titulo: "II. El Risco",
-        imagen: "plata-2.jpg",
-        posicionImagen: "final",
-        pistaNombre: "Orange Warnings - Blood Red Sun",
-        audioUrl: "audio/Orange Warnings - Blood Red Sun.mp3",
-        bg: "#0f0e13",
-        accent: "#7c8594",
-        parrafos: [
-          "…Y la vida comenzó a saber más amarga a cada sorbo, y el mañana oscurecía todo hoy.",
-          "Cada vez veía con mayor resentimiento a la luna, aquella que lo había maldecido. El viento que antes había amado tanto ya solo le recordaba el frío de la muerte, pero sobre todo le atormentaba el hecho de crear lazos con el resto: pronto se iría para siempre. ¿Cómo amarlos solo para dejarlos sufriendo? —Qué vacía y hueca existencia —se dijo.",
-          "Decidió entonces retar al destino: no moriría a los 3 años, moriría ahora. Y una noche de luna llena, mientras todos se acercaban a escuchar las profecías del chamán, se marchó. Subiría el acantilado y desde allí saltaría.",
-          "Una sombra lo observó desde que dejó el territorio y lo siguió mientras cruzaba el río, mientras escalaba el acantilado, no muy lejos para no perderlo de vista, ni muy cerca, hasta cuando ya cansado el lobo llegó al risco y confundido miró al abismo.",
-          "—Queda —susurró la sombra—. Quédate.",
-          "—¿Madre? —dijo sorprendido el lobo por la distancia que esta había andado.",
-          "—Solo hoy quédate, Plata, aunque la luna llena esté nublada, ves cómo el viento nos sopla.",
-          "—No importa cuántos hoy me quede —dijo el lobo—, mis mañanas no son ya ni la mitad de las de los demás, y madre, tú me verías morir mientras los hijos de los otros lobos aún aullarían. No quiero eso para ti, porque lo entiendo, sé qué es que lo que una vez fue bello se vuelva condena… Mientras menos te acostumbres a mí, mejor.",
-          "—Nunca me dejaría de acostumbrar, ni hoy, ni hace 2 años, ni dentro de mil; no pienso en ello, ni cuando recibí la profecía, ni cuando crecías, ni cuando con miedo te he visto venir al acantilado. No sé de tus mañanas, hijo mío, pero hoy, hoy hay Luna, y ¿sientes lo suave que el viento te toca? Siempre creí que era una forma en que Ella nos toca. Y durante cada luna llena, sabiendo que no podrías vivir más de 3 años, solo le rogaba a la luna que saborearas cada hoy. He venido solo para pedirte que te quedes hoy, sonriamos y aullemos solo hoy, solo en esta luna."
-        ]
-      },
-      {
-        titulo: "III. El Eclipse",
-        imagen: "plata-3.jpg",
-        posicionImagen: "final",
-        pistaNombre: "Orange Warnings - Blood Red Sun",
-        audioUrl: "audio/Orange Warnings - Blood Red Sun.mp3",
-        bg: "#141022",
-        accent: "#eab308",
-        parrafos: [
-          "—Si la luna te escuchara, ¿por qué nunca respondió?",
-          "Sin respuestas, y sabiendo que ni él, ni su madre, ni el chamán y quizá ni la Luna las tenían, el joven lobo aulló y aulló con el lamento que había guardado en su corazón durante todo ese tiempo, y el eco de su lamento llenó el bosque.",
-          "Entonces, la luna llena se oscureció y se volvió un perfecto anillo… ¡un eclipse! Y el viento sopló con más fuerza, empujándolo de vuelta a lo seguro, pero ni un paso más.",
-          "Y los dos lobos vieron atónitos esto, y se dejaron acariciar por el viento que secó sus lágrimas y aullaron al eclipse; pero dejó de ser de lamento, ya que ya no importaban ni las preguntas ni las respuestas...",
-          "Y el eco de sus aullidos fue acompañado por diferentes aullidos desde distintas partes del bosque."
-        ]
-      },
-      {
-        titulo: "IV. Solo Hoy",
-        imagen: "plata-4.jpg",
-        posicionImagen: "final",
-        pistaNombre: "Orange Warnings - Blood Red Sun",
-        audioUrl: "audio/Orange Warnings - Blood Red Sun.mp3",
-        bg: "#18120e",
-        accent: "#e07a3f",
-        parrafos: [
-          "—Solo hoy no me iré —dijo el lobo a su madre—. Solo hoy la luna habla... y aunque no lo hiciese, y aunque no hubiese ningún eclipse y aunque no hubiese nunca más Luna... solo hoy hay viento… Soy libre... el mañana ya no me devora...",
-          "Al día siguiente, mientras corría el agradable viento por su pelaje y veía cómo algunas nubes se parecían a la luna en forma de anillo, se repitió a sí mismo: solo hoy no.",
-          "El lobo murió exactamente a los 3 años, defendiendo a la manada de un grupo de humanos. Fue el más fiero combatiente; dicen que por él se fueron los humanos y nunca más volvieron. Dicen que siempre lo veían feliz disfrutando el viento, o aullando alegre a la luna, o mostrando a los demás lobos cómo sentir el viento, porque ese único e irrepetible viento correría solo Hoy."
-        ]
-      }
-    ]
-  },
-  {
-    id: "flores-de-plastico",
-    titulo: "Flores de Plástico",
-    etiqueta: "Próximamente • Relato",
-    sinopsis: "El tiempo no siempre avanza paso a paso, a veces el destino no está al final del camino, sino en cómo uno llega a él.",
-    colorTema: "#d97736",
-    escenas: [
-      {
-        titulo: "Prólogo",
-        pistaNombre: "Fake Plastic Trees - Radiohead",
-        audioUrl: "https://archive.org/download/radiohead-the-bends_202510/04%20Fake%20Plastic%20Trees.mp3",
-        bg: "#120e14",
-        accent: "#d97736",
-        parrafos: [
-          "Es 27 de diciembre del 2026, en 10 minutos me iré. Estoy sentado frente a las puertas del templo, sostengo una hoja de viejos poemas y mi celular, en él solo veo una foto: eres tú, sin flores"
-        ]
-      }
-    ]
+let RELATOS = [];
+let MUSICA_MENU = null;
+
+const CLAVES_RELATO = ['titulo', 'etiqueta', 'sinopsis', 'color'];
+const CLAVES_ESCENA = ['imagen', 'imagen-posicion', 'imagen-descripcion', 'musica', 'musica-nombre', 'fondo', 'acento'];
+
+// Lee las líneas "clave: valor" del principio de un bloque
+function leerClaves(lineas, permitidas) {
+  const datos = {};
+  while (lineas.length && !lineas[0].trim()) lineas.shift();
+  let i = 0;
+  for (; i < lineas.length; i++) {
+    const m = /^([a-z-]+):\s*(.*)$/.exec(lineas[i].trim());
+    if (!m || !permitidas.includes(m[1])) break;
+    datos[m[1]] = m[2].trim();
   }
-];
+  return [datos, lineas.slice(i)];
+}
+
+function parsearRelato(id, texto) {
+  const partes = texto.replace(/\r\n?/g, '\n').split(/^## /m);
+  const [datos] = leerClaves(partes[0].split('\n').filter(l => l.trim()), CLAVES_RELATO);
+
+  const escenas = partes.slice(1).map(bloque => {
+    const lineas = bloque.split('\n');
+    const titulo = lineas.shift().trim();
+    const [d, resto] = leerClaves(lineas, CLAVES_ESCENA);
+    const parrafos = resto.join('\n')
+      .split(/\n\s*\n/)
+      .map(p => p.replace(/\s*\n\s*/g, ' ').trim())
+      .filter(Boolean);
+    return {
+      titulo,
+      imagen: d.imagen,
+      posicionImagen: d['imagen-posicion'],
+      descripcionImagen: d['imagen-descripcion'],
+      audioUrl: d.musica || '',
+      pistaNombre: d['musica-nombre'] || '',
+      bg: d.fondo,
+      accent: d.acento,
+      parrafos
+    };
+  });
+
+  return {
+    id,
+    titulo: datos.titulo || id,
+    etiqueta: datos.etiqueta || '',
+    sinopsis: datos.sinopsis || '',
+    colorTema: datos.color || '#d97736',
+    escenas
+  };
+}
+
+async function pedir(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res;
+}
+
+async function cargarBiblioteca() {
+  const grid = document.getElementById('grid-relatos');
+  grid.innerHTML = '<p class="estado-biblioteca">Cargando relatos…</p>';
+  try {
+    const indice = await (await pedir('relatos/indice.json')).json();
+    MUSICA_MENU = indice.musicaMenu || null;
+    const textos = await Promise.all(indice.relatos.map(id => pedir(`relatos/${id}.md`).then(r => r.text())));
+    RELATOS = indice.relatos.map((id, i) => parsearRelato(id, textos[i]));
+    renderizarMenu();
+  } catch (e) {
+    console.error('No se pudo cargar la biblioteca:', e);
+    grid.innerHTML = location.protocol === 'file:'
+      ? '<p class="estado-biblioteca">Los relatos no cargan al abrir el archivo directamente. Abre la página con un servidor local (ver README.md).</p>'
+      : '<p class="estado-biblioteca">No se pudieron cargar los relatos. Recarga la página para intentarlo de nuevo.</p>';
+  }
+  aplicarRuta();
+}
+
+// Escapa el texto y convierte *así* en cursiva
+function esc(texto) {
+  return String(texto ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const formatear = texto => esc(texto).replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
 // ==========================================
 // 2. MOTOR DE NAVEGACIÓN, NAVBAR Y AUDIO
 // ==========================================
+const TITULO_SITIO = 'La Pluma del Fénix';
+const TITULO_INICIO = document.title;
+
 const canales = [new Audio(), new Audio()];
 canales.forEach(c => { c.loop = true; c.crossOrigin = "anonymous"; });
 
@@ -107,8 +101,10 @@ let urlActual = "";
 let iniciado = false;
 let muteado = false;
 let enLectura = false;
+let relatoActual = null;
 let fadeInterval = null;
 let observer = null;
+let imgObserver = null;
 let ultimoScroll = 0;
 
 // ---------- Comodidad de lectura ----------
@@ -161,45 +157,93 @@ function minutosLectura(relato) {
   return Math.max(1, Math.round(palabras / 180));
 }
 
-// Construir tarjetas del menú de relatos
+// Construir tarjetas del menú de relatos: cada una es un enlace a #id-del-relato
 function renderizarMenu() {
   const grid = document.getElementById('grid-relatos');
   grid.innerHTML = RELATOS.map(relato => `
-    <article class="tarjeta-relato" style="--color-relato: ${relato.colorTema}" role="button" tabindex="0"
-             onclick="abrirRelato('${relato.id}')"
-             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); abrirRelato('${relato.id}'); }">
+    <a class="tarjeta-relato" href="#${encodeURIComponent(relato.id)}" style="--color-relato: ${esc(relato.colorTema)}">
       <div>
-        <div class="tarjeta-meta">${relato.etiqueta} • ${minutosLectura(relato)} min</div>
-        <h3>${relato.titulo}</h3>
-        <p>${relato.sinopsis}</p>
+        <div class="tarjeta-meta">${esc(relato.etiqueta)} • ${minutosLectura(relato)} min</div>
+        <h3>${formatear(relato.titulo)}</h3>
+        <p>${formatear(relato.sinopsis)}</p>
       </div>
       <div class="leer-link">Leer relato →</div>
-    </article>
+    </a>
   `).join('');
 }
 
-// Paso 1 -> Paso 2: Entrar desde la portada al menú de relatos
+// ---------- Rutas: cada relato tiene su enlace (#plata) y el botón Atrás vuelve al menú ----------
+function idEnRuta() {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; }
+}
+
+function irA(id) {
+  history.pushState(null, '', id ? `#${encodeURIComponent(id)}` : location.pathname + location.search);
+  aplicarRuta();
+}
+
+function aplicarRuta() {
+  if (!iniciado) return; // La portada decide al entrar
+  const id = idEnRuta();
+  const relato = RELATOS.find(r => r.id === id);
+  if (relato) {
+    if (!enLectura || relatoActual !== id) mostrarRelato(relato);
+    return;
+  }
+  // Mientras carga la biblioteca se espera; si el relato no existe se limpia el enlace
+  if (id && RELATOS.length) history.replaceState(null, '', location.pathname + location.search);
+  mostrarMenu();
+}
+
+window.addEventListener('hashchange', aplicarRuta);
+
+function abrirRelato(id) { irA(id); }
+function volverAlMenu() { if (enLectura) irA(''); }
+
+// Paso 1 -> Paso 2: Entrar desde la portada (al menú o al relato del enlace)
 function comenzarExperiencia(conSonido) {
   iniciado = true;
   muteado = !conSonido;
   document.getElementById('btn-mute').textContent = muteado ? 'Activar sonido' : 'Silenciar';
-  document.getElementById('pista-actual').textContent = muteado ? 'Lectura silenciosa' : 'Elige un relato';
 
   const prologo = document.getElementById('prologo');
   prologo.classList.add('desvanecer');
   setTimeout(() => prologo.classList.add('oculto'), 1100);
 
+  aplicarRuta();
+}
+
+function mostrarMenu() {
+  const veniaDeLectura = enLectura;
+  enLectura = false;
+  relatoActual = null;
+  document.title = TITULO_INICIO;
+
+  // Restaurar colores base
+  document.documentElement.style.setProperty('--bg', '#0c0b0e');
+  document.documentElement.style.setProperty('--accent', '#d97736');
+
+  document.getElementById('navbar').classList.remove('nav-oculta');
+  ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.add('oculto'));
+  document.getElementById('vista-lector').classList.add('oculto');
   document.getElementById('vista-menu').classList.remove('oculto');
+  if (veniaDeLectura) {
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: sinMovimiento ? 'instant' : 'smooth' });
+  }
+
+  reproducirFondo();
 }
 
 // Paso 2 -> Paso 3: Abrir un relato en el lector inmersivo
-function abrirRelato(id) {
-  const relato = RELATOS.find(r => r.id === id);
-  if (!relato) return;
-
+function mostrarRelato(relato) {
   enLectura = true;
+  relatoActual = relato.id;
+  document.title = `${relato.titulo} | ${TITULO_SITIO}`;
   window.scrollTo({ top: 0, behavior: 'instant' });
+  ultimoScroll = 0;
 
+  document.getElementById('navbar').classList.remove('nav-oculta');
   document.getElementById('vista-menu').classList.add('oculto');
   ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.remove('oculto'));
 
@@ -208,25 +252,26 @@ function abrirRelato(id) {
 
   lector.innerHTML = relato.escenas.map(escena => {
     const imgHTML = escena.imagen
-      ? `<img src="${escena.imagen}" alt="${escena.titulo}" class="ilustracion-escena" width="1080" height="602" loading="lazy" decoding="async">`
+      ? `<img src="${esc(escena.imagen)}" alt="${esc(escena.descripcionImagen || escena.titulo)}" class="ilustracion-escena" width="1080" height="602" loading="lazy" decoding="async">`
       : '';
     const alInicio = escena.posicionImagen === 'inicio';
 
     return `
       <section class="escena"
-               data-titulo="${escena.pistaNombre}"
-               data-audio="${escena.audioUrl}"
-               data-bg="${escena.bg}"
-               data-accent="${escena.accent}">
+               data-titulo="${esc(escena.pistaNombre)}"
+               data-audio="${esc(escena.audioUrl)}"
+               data-bg="${esc(escena.bg)}"
+               data-accent="${esc(escena.accent)}">
         ${alInicio ? imgHTML : ''}
-        <h2>${escena.titulo}</h2>
-        ${escena.parrafos.map(p => `<p>${p}</p>`).join('')}
+        <h2>${formatear(escena.titulo)}</h2>
+        ${escena.parrafos.map(p => `<p>${formatear(p)}</p>`).join('')}
         ${!alInicio ? imgHTML : ''}
       </section>
     `;
   }).join('') + `
     <div class="pie-relato">
       <button class="btn-iniciar" onclick="volverAlMenu()">← Volver a todos los relatos</button>
+      <button class="btn-silencio" id="btn-compartir" onclick="compartirRelato()">Compartir este relato</button>
     </div>
   `;
 
@@ -242,7 +287,8 @@ function abrirRelato(id) {
   document.querySelectorAll('.escena').forEach(escena => observer.observe(escena));
 
   // Observer dedicado para revelar cada ilustración sin spoilers
-  const imgObserver = new IntersectionObserver((entries) => {
+  if (imgObserver) imgObserver.disconnect();
+  imgObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('revelada');
@@ -258,28 +304,20 @@ function abrirRelato(id) {
   actualizarProgreso();
 }
 
-// Regresar del lector al menú de relatos
-function volverAlMenu() {
-  if (!enLectura) return;
-  enLectura = false;
-
-  // Detener audio suavemente
-  clearInterval(fadeInterval);
-  canales.forEach(c => { c.pause(); c.volume = 0; });
-  urlActual = "";
-  document.getElementById('pista-actual').textContent = muteado ? 'Lectura silenciosa' : 'Elige un relato';
-
-  // Restaurar colores base
-  document.documentElement.style.setProperty('--bg', '#0c0b0e');
-  document.documentElement.style.setProperty('--accent', '#d97736');
-
-  // Mostrar navbar y menú
-  document.getElementById('navbar').classList.remove('nav-oculta');
-  ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.add('oculto'));
-  document.getElementById('vista-lector').classList.add('oculto');
-  document.getElementById('vista-menu').classList.remove('oculto');
-  const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: sinMovimiento ? 'instant' : 'smooth' });
+async function compartirRelato() {
+  const relato = RELATOS.find(r => r.id === relatoActual);
+  const url = location.href;
+  const boton = document.getElementById('btn-compartir');
+  if (navigator.share) {
+    try { await navigator.share({ title: relato ? relato.titulo : TITULO_SITIO, url }); } catch (e) { /* Cancelado */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    boton.textContent = 'Enlace copiado';
+  } catch (e) {
+    boton.textContent = url;
+  }
 }
 
 // Navbar inteligente: desaparece al bajar en la lectura, reaparece al subir o mover el mouse arriba
@@ -304,23 +342,45 @@ document.addEventListener('mousemove', (e) => {
   }
 });
 
-// Motor de Crossfade y Escenas
+// ---------- Música ----------
+// Lo que debería sonar ahora: la escena activa en la lectura, o la música del menú
+function pistaDeFondo() {
+  if (enLectura) {
+    const escena = document.querySelector('.escena.activa') || document.querySelector('.escena');
+    return escena ? { url: escena.dataset.audio, titulo: escena.dataset.titulo } : { url: '', titulo: '' };
+  }
+  return MUSICA_MENU ? { url: MUSICA_MENU.archivo, titulo: MUSICA_MENU.nombre } : { url: '', titulo: '' };
+}
+
+function reproducirFondo() {
+  if (muteado) {
+    document.getElementById('pista-actual').textContent = 'En silencio';
+    return;
+  }
+  const pista = pistaDeFondo();
+  crossfadeAudio(pista.url, pista.titulo);
+}
+
+// Fundido entre la pista actual y la nueva; sin URL, la música se apaga suavemente
 function crossfadeAudio(nuevaUrl, titulo) {
-  if (!iniciado || muteado || !nuevaUrl || nuevaUrl === urlActual) return;
+  if (!iniciado || muteado) return;
+  nuevaUrl = nuevaUrl || '';
+  document.getElementById('pista-actual').textContent = nuevaUrl ? titulo : (enLectura ? 'Sin música' : 'Elige un relato');
+  if (nuevaUrl === urlActual) return;
   urlActual = nuevaUrl;
-  document.getElementById('pista-actual').textContent = titulo;
 
   const saliente = canales[activo];
-  const siguienteIdx = activo === 0 ? 1 : 0;
-  const entrante = canales[siguienteIdx];
-  activo = siguienteIdx;
-
-  entrante.src = nuevaUrl;
-  entrante.volume = 0;
-  entrante.play().catch(e => {
-    console.log("Esperando interacción:", e);
-    if (urlActual === nuevaUrl) urlActual = ""; // Permite reintentar en la siguiente escena
-  });
+  let entrante = null;
+  if (nuevaUrl) {
+    activo = activo === 0 ? 1 : 0;
+    entrante = canales[activo];
+    entrante.src = nuevaUrl;
+    entrante.volume = 0;
+    entrante.play().catch(e => {
+      console.log("Esperando interacción:", e);
+      if (urlActual === nuevaUrl) urlActual = ""; // Permite reintentar en la siguiente escena
+    });
+  }
 
   clearInterval(fadeInterval);
   const volumenInicial = saliente.volume;
@@ -329,7 +389,7 @@ function crossfadeAudio(nuevaUrl, titulo) {
   fadeInterval = setInterval(() => {
     paso++;
     const progreso = paso / pasosTotales;
-    entrante.volume = muteado ? 0 : Math.min(0.85, progreso * 0.85);
+    if (entrante) entrante.volume = muteado ? 0 : Math.min(0.85, progreso * 0.85);
     saliente.volume = muteado ? 0 : Math.max(0, (1 - progreso) * volumenInicial);
 
     if (paso >= pasosTotales) {
@@ -356,24 +416,22 @@ function toggleMute() {
   document.getElementById('btn-mute').textContent = muteado ? 'Activar sonido' : 'Silenciar';
 
   if (muteado) {
+    clearInterval(fadeInterval);
     canales.forEach(c => { c.volume = 0; c.pause(); });
     document.getElementById('pista-actual').textContent = 'En silencio';
-  } else if (enLectura) {
-    const escenaActiva = document.querySelector('.escena.activa') || document.querySelector('.escena');
-    if (escenaActiva) {
-      if (urlActual === escenaActiva.dataset.audio && canales[activo].src) {
-        canales[activo].volume = 0.85;
-        canales[activo].play().catch(e => console.log("Esperando interacción:", e));
-        document.getElementById('pista-actual').textContent = escenaActiva.dataset.titulo;
-      } else {
-        crossfadeAudio(escenaActiva.dataset.audio, escenaActiva.dataset.titulo);
-      }
-    }
+    return;
+  }
+
+  const pista = pistaDeFondo();
+  if (pista.url && urlActual === pista.url && canales[activo].src) {
+    canales[activo].volume = 0.85;
+    canales[activo].play().catch(e => console.log("Esperando interacción:", e));
+    document.getElementById('pista-actual').textContent = pista.titulo;
   } else {
-    document.getElementById('pista-actual').textContent = 'Elige un relato';
+    reproducirFondo();
   }
 }
 
-// Inicializar el menú al cargar
-renderizarMenu();
+// Inicializar al cargar
 aplicarLetra();
+cargarBiblioteca();
