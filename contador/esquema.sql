@@ -6,3 +6,13 @@ CREATE TABLE IF NOT EXISTS eventos (
   cuenta INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (fecha, relato, tipo)
 );
+
+-- Desglose de las aperturas: tipo de dispositivo, sistema, país y procedencia. Solo totales por día.
+CREATE TABLE IF NOT EXISTS desglose (
+  fecha     TEXT NOT NULL,
+  relato    TEXT NOT NULL,
+  dimension TEXT NOT NULL,  -- "dispositivo", "sistema", "pais" u "origen"
+  valor     TEXT NOT NULL,  -- p. ej. "celular", "Android", "PE", "WhatsApp"
+  cuenta    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (fecha, relato, dimension, valor)
+);

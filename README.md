@@ -82,6 +82,7 @@ node herramientas/componer-musica.mjs
 Las cifras se ven en tu enlace secreto, `https://fxapollo.github.io/la-pluma-del-fenix/estadisticas.html#llave=…`
 
 - Cuenta cuántas veces se abre cada relato y cuántas veces alguien llega al final.
+- De cada apertura guarda también el tipo de dispositivo (celular, tablet o computadora), el sistema, el país y de dónde llegó (WhatsApp, Google, Instagram…), siempre como totales.
 - Las cifras son privadas: se ven solo en los navegadores donde abriste tu enlace secreto (`estadisticas.html#llave=…`). En esos navegadores aparece el botón «Estadísticas» en el menú y tus visitas no se cuentan.
 - Cada navegador cuenta como mucho una vez al día por relato. Las visitas desde tu computadora con el servidor local no cuentan.
 - Para cambiar la llave: `cd contador && npx wrangler secret put LLAVE_CIFRAS`. El enlace anterior deja de funcionar.

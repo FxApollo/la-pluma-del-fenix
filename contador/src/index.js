@@ -2,9 +2,16 @@
 // POST /evento  {"relato": "plata", "tipo": "abierto" | "completo"}  -> suma 1 al día de hoy
 // GET  /cifras  (con la cabecera Authorization: Bearer <llave>)     -> todas las cifras en JSON
 // La llave es un secreto del Worker (LLAVE_CIFRAS): npx wrangler secret put LLAVE_CIFRAS
-// No usa cookies ni guarda IP ni datos de los lectores: solo totales por día.
+// Con cada apertura llegan también el tipo de dispositivo, el sistema y la procedencia (categorías fijas);
+// el país lo da Cloudflare. No usa cookies ni guarda IP ni datos de los lectores: solo totales por día.
 
 const TIPOS = new Set(['abierto', 'completo']);
+const PERMITIDOS = {
+  dispositivo: ['celular', 'tablet', 'computadora'],
+  sistema: ['iOS', 'Android', 'Windows', 'Mac', 'Linux', 'Otro'],
+  origen: ['WhatsApp', 'Google', 'Instagram', 'Facebook', 'X (Twitter)', 'TikTok', 'Otro buscador', 'Otro sitio', 'Directo o app']
+};
+const elegir = (dimension, valor) => PERMITIDOS[dimension].includes(valor) ? valor : 'Desconocido';
 const ORIGENES = ['https://fxapollo.github.io', 'http://localhost:8000', 'http://127.0.0.1:8000'];
 const INDICE = 'https://fxapollo.github.io/la-pluma-del-fenix/relatos/indice.json';
 
@@ -65,10 +72,27 @@ export default {
         return new Response('Evento inválido', { status: 400, headers: h });
       }
       const fecha = new Date().toISOString().slice(0, 10);
-      await env.DB.prepare(
+      const consultas = [env.DB.prepare(
         `INSERT INTO eventos (fecha, relato, tipo, cuenta) VALUES (?1, ?2, ?3, 1)
          ON CONFLICT (fecha, relato, tipo) DO UPDATE SET cuenta = cuenta + 1`
-      ).bind(fecha, relato, tipo).run();
+      ).bind(fecha, relato, tipo)];
+
+      if (tipo === 'abierto') {
+        const pais = String(request.cf?.country || '');
+        const valores = {
+          dispositivo: elegir('dispositivo', datos.dispositivo),
+          sistema: elegir('sistema', datos.sistema),
+          origen: elegir('origen', datos.origen),
+          pais: /^[A-Z]{2}$/.test(pais) && !['XX', 'T1'].includes(pais) ? pais : 'Desconocido'
+        };
+        for (const [dimension, valor] of Object.entries(valores)) {
+          consultas.push(env.DB.prepare(
+            `INSERT INTO desglose (fecha, relato, dimension, valor, cuenta) VALUES (?1, ?2, ?3, ?4, 1)
+             ON CONFLICT (fecha, relato, dimension, valor) DO UPDATE SET cuenta = cuenta + 1`
+          ).bind(fecha, relato, dimension, valor));
+        }
+      }
+      await env.DB.batch(consultas);
       return new Response(null, { status: 204, headers: h });
     }
 
@@ -76,10 +100,11 @@ export default {
       if (!(await llaveValida(request, env))) {
         return new Response('Llave inválida', { status: 401, headers: { ...h, 'Cache-Control': 'no-store' } });
       }
-      const { results } = await env.DB.prepare(
-        'SELECT fecha, relato, tipo, cuenta FROM eventos ORDER BY fecha, relato, tipo'
-      ).all();
-      return Response.json({ eventos: results }, {
+      const [eventos, desglose] = await env.DB.batch([
+        env.DB.prepare('SELECT fecha, relato, tipo, cuenta FROM eventos ORDER BY fecha, relato, tipo'),
+        env.DB.prepare('SELECT fecha, relato, dimension, valor, cuenta FROM desglose ORDER BY fecha, relato, dimension, valor')
+      ]);
+      return Response.json({ eventos: eventos.results, desglose: desglose.results }, {
         headers: { ...h, 'Cache-Control': 'no-store' }
       });
     }

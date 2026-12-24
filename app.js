@@ -90,7 +90,8 @@ const formatear = texto => esc(texto).replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 // ==========================================
 // CONTADOR DE LECTURAS (el servidor está en contador/; las cifras, en estadisticas.html)
 // Cuenta como mucho una apertura y una lectura completa por relato, navegador y día.
-// No usa cookies ni envía datos del lector: solo el id del relato y el tipo de evento.
+// No usa cookies ni envía datos del lector: solo el relato, el tipo de evento y categorías generales
+// (celular o computadora, sistema y de dónde llegó). El país lo añade Cloudflare.
 // ==========================================
 const CONTADOR_URL = 'https://pluma-contador.cesar-cor-itu.workers.dev';
 const SITIO_PUBLICADO = 'fxapollo.github.io';
@@ -99,6 +100,36 @@ const SITIO_PUBLICADO = 'fxapollo.github.io';
 function esAutor() {
   try { return Boolean(localStorage.getItem('pluma:llave')); } catch (e) { return false; }
 }
+
+// Categorías generales de la visita (no identifican a nadie)
+function describirVisita() {
+  const ua = navigator.userAgent;
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const sistema = /iPhone|iPod/.test(ua) || ipad ? 'iOS'
+    : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows'
+    : /Macintosh|Mac OS X/.test(ua) ? 'Mac'
+    : /CrOS/.test(ua) ? 'Otro'
+    : /Linux/.test(ua) ? 'Linux' : 'Otro';
+  const dispositivo = ipad || /Tablet/i.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'tablet'
+    : /Mobi|iPhone|iPod|Android/.test(ua) ? 'celular' : 'computadora';
+
+  // Procedencia: la app que abrió el enlace (Instagram y Facebook se delatan en su navegador) o la página anterior
+  const ref = document.referrer.toLowerCase();
+  let host = '';
+  try { host = ref ? new URL(ref).hostname : ''; } catch (e) { host = ref; }
+  const origen = /instagram/i.test(ua) || host.includes('instagram') ? 'Instagram'
+    : /FBAN|FBAV|FB_IAB/.test(ua) || /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host) ? 'Facebook'
+    : ref.includes('whatsapp') ? 'WhatsApp'
+    : /(^|\.)google\./.test(host) || ref.includes('com.google') ? 'Google'
+    : /(^|\.)(t\.co|twitter\.com|x\.com)$/.test(host) ? 'X (Twitter)'
+    : host.includes('tiktok') ? 'TikTok'
+    : /bing\.|duckduckgo\.|yahoo\.|ecosia\.|yandex\./.test(host) ? 'Otro buscador'
+    : !host || host === location.hostname ? 'Directo o app' : 'Otro sitio';
+
+  return { dispositivo, sistema, origen };
+}
+const VISITA = describirVisita(); // La procedencia se mira al cargar, antes de navegar dentro del sitio
 
 function contar(relato, tipo) {
   if (!CONTADOR_URL || location.hostname !== SITIO_PUBLICADO) return; // Las pruebas locales no cuentan
@@ -112,7 +143,7 @@ function contar(relato, tipo) {
   fetch(`${CONTADOR_URL}/evento`, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ relato, tipo }),
+    body: JSON.stringify(tipo === 'abierto' ? { relato, tipo, ...VISITA } : { relato, tipo }),
     keepalive: true
   }).catch(() => { /* Si el contador falla, la lectura sigue igual */ });
 }

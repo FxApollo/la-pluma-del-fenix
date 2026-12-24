@@ -20,6 +20,9 @@
     th { color: var(--muted); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
     td { font-variant-numeric: tabular-nums; }
     a { color: var(--accent); }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem 2.5rem; }
+    .rejilla h3 { font-family: 'Inter', sans-serif; font-weight: 400; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin: 1.2rem 0 0.2rem; }
+    select { background: #141318; color: var(--text); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 0.4rem 0.6rem; font-family: 'Inter', sans-serif; font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -38,6 +41,14 @@
 
       <h2>Últimos 14 días</h2>
       <div id="diario"></div>
+
+      <h2>Quién entra</h2>
+      <p class="nota">Aperturas según el dispositivo, el sistema, el país y de dónde llegaron. Se cuenta desde el 24 de diciembre de 2026.
+        «Directo o app» incluye a quien escribió la dirección y a las apps que no dicen de dónde viene el enlace (WhatsApp a veces lo oculta).</p>
+      <p style="margin: 1rem 0;">
+        <select id="filtro-relato" aria-label="Relato" onchange="pintarDesglose()"><option value="">Todos los relatos</option></select>
+      </p>
+      <div id="desglose" class="rejilla"></div>
 
       <p class="nota" style="margin-top: 3rem;">
         <button class="btn-silencio" style="padding: 0;" onclick="olvidar()">Olvidar la llave en este navegador</button>
@@ -98,7 +109,7 @@
           return mostrarPrivada('La llave de este navegador ya no es válida. Abre de nuevo tu enlace secreto.');
         }
         if (!res.ok) throw new Error(res.status);
-        const [{ eventos }, { orden, nombres }] = await Promise.all([res.json(), titulos()]);
+        const [{ eventos, desglose = [] }, { orden, nombres }] = await Promise.all([res.json(), titulos()]);
 
         // Totales por relato
         const total = {};
@@ -128,10 +139,42 @@
             <tbody>${dias.map(f => `<tr><td>${fmt(f)}</td>${ids.map(id => `<td>${num(celda(f, id))}</td>`).join('')}</tr>`).join('')}</tbody>
           </table>
           <p class="nota" style="margin-top: 0.8rem;">Aperturas por día (fechas en hora UTC).</p>`;
+        datosDesglose = { desglose, ids, nombres };
+        const filtro = document.getElementById('filtro-relato');
+        filtro.innerHTML = '<option value="">Todos los relatos</option>' +
+          ids.map(id => `<option value="${esc(id)}">${esc(nombres[id] || id)}</option>`).join('');
+        pintarDesglose();
       } catch (e) {
         document.getElementById('totales').innerHTML = '<p class="nota">No se pudieron cargar las cifras. Recarga la página para intentarlo de nuevo.</p>';
       }
     }
+    // ---------- Quién entra ----------
+    let datosDesglose = null;
+    const DIMENSIONES = [['dispositivo', 'Dispositivo'], ['sistema', 'Sistema'], ['pais', 'País'], ['origen', 'De dónde llegaron']];
+    let nombrePais = c => c;
+    try {
+      const regiones = new Intl.DisplayNames(['es'], { type: 'region' });
+      nombrePais = c => (c === 'Desconocido' ? c : regiones.of(c) || c);
+    } catch (e) { /* Navegador antiguo: se muestra el código del país */ }
+    const etiqueta = (dimension, valor) => dimension === 'pais' ? nombrePais(valor)
+      : dimension === 'dispositivo' ? valor.charAt(0).toUpperCase() + valor.slice(1) : valor;
+
+    function pintarDesglose() {
+      if (!datosDesglose) return;
+      const relato = document.getElementById('filtro-relato').value;
+      const filas = datosDesglose.desglose.filter(d => !relato || d.relato === relato);
+      document.getElementById('desglose').innerHTML = DIMENSIONES.map(([dimension, titulo]) => {
+        const suma = {};
+        for (const d of filas) if (d.dimension === dimension) suma[d.valor] = (suma[d.valor] || 0) + d.cuenta;
+        const total = Object.values(suma).reduce((a, b) => a + b, 0);
+        const orden = Object.entries(suma).sort((a, b) => b[1] - a[1]);
+        const cuerpo = orden.length
+          ? orden.map(([valor, n]) => `<tr><td>${esc(etiqueta(dimension, valor))}</td><td>${num(n)}</td><td>${Math.round((100 * n) / total)} %</td></tr>`).join('')
+          : '<tr><td colspan="3" style="color: var(--muted);">Aún sin datos</td></tr>';
+        return `<div><h3>${titulo}</h3><table><tbody>${cuerpo}</tbody></table></div>`;
+      }).join('');
+    }
+
     cargar();
   </script>
 </body>
