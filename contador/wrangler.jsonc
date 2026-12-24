@@ -1,0 +1,13 @@
+{
+  "name": "pluma-contador",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pluma-contador",
+      "database_id": "1e54aeef-9927-45d4-98f4-fc92de406b0a"
+    }
+  ]
+}

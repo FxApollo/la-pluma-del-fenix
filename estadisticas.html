@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estadísticas | La Pluma del Fénix</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    main { max-width: 760px; padding-top: 12vh; }
+    h1 { font-weight: 400; font-size: 2.6rem; margin: 0.4rem 0 0.6rem; }
+    h2 { font-weight: 400; font-size: 1.6rem; margin: 3rem 0 1rem; }
+    .nota { color: var(--muted); font-style: italic; font-size: 1.1rem; }
+    table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; font-size: 0.9rem; }
+    th, td { padding: 0.7rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    td { font-variant-numeric: tabular-nums; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="subtitulo-menu">La Pluma del Fénix</span>
+    <h1>Estadísticas</h1>
+    <div id="privada" class="oculto">
+      <p class="nota">Esta página es privada.</p>
+    </div>
+
+    <div id="contenido" class="oculto">
+      <p class="nota">Cada navegador cuenta como mucho una vez al día por relato. «Completas» son las veces que alguien llegó al final. Tus visitas desde este navegador no se cuentan.</p>
+
+      <h2>Por relato</h2>
+      <div id="totales"><p class="nota">Cargando…</p></div>
+
+      <h2>Últimos 14 días</h2>
+      <div id="diario"></div>
+
+      <p class="nota" style="margin-top: 3rem;">
+        <button class="btn-silencio" style="padding: 0;" onclick="olvidar()">Olvidar la llave en este navegador</button>
+      </p>
+    </div>
+
+    <p class="nota" style="margin-top: 3rem;"><a href="./">← Volver a los relatos</a></p>
+  </main>
+
+  <script>
+    const CONTADOR_URL = 'https://pluma-contador.cesar-cor-itu.workers.dev';
+    const num = n => n.toLocaleString('es');
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function titulos() {
+      const indice = await (await fetch('relatos/indice.json', { cache: 'no-cache' })).json();
+      const pares = await Promise.all(indice.relatos.map(async id => {
+        const texto = await (await fetch(`relatos/${id}.md`, { cache: 'no-cache' })).text();
+        const m = /^titulo:\s*(.*)$/m.exec(texto);
+        return [id, m ? m[1].trim() : id];
+      }));
+      return { orden: indice.relatos, nombres: Object.fromEntries(pares) };
+    }
+
+    // El enlace secreto termina en #llave=...: se guarda en este navegador y se quita de la dirección
+    function leerLlave() {
+      const m = /^#llave=([A-Za-z0-9_-]+)$/.exec(location.hash);
+      try {
+        if (m) {
+          localStorage.setItem('pluma:llave', m[1]);
+          history.replaceState(null, '', location.pathname);
+        }
+        return localStorage.getItem('pluma:llave');
+      } catch (e) {
+        return m ? m[1] : null;
+      }
+    }
+
+    function mostrarPrivada(mensaje) {
+      document.getElementById('contenido').classList.add('oculto');
+      document.getElementById('privada').classList.remove('oculto');
+      if (mensaje) document.querySelector('#privada .nota').textContent = mensaje;
+    }
+
+    function olvidar() {
+      try { localStorage.removeItem('pluma:llave'); } catch (e) { /* Sin almacenamiento */ }
+      mostrarPrivada('Listo: este navegador ya no tiene la llave y sus visitas vuelven a contarse.');
+    }
+
+    async function cargar() {
+      const llave = leerLlave();
+      if (!llave) return mostrarPrivada();
+      document.getElementById('contenido').classList.remove('oculto');
+      try {
+        const res = await fetch(`${CONTADOR_URL}/cifras`, { cache: 'no-store', headers: { Authorization: `Bearer ${llave}` } });
+        if (res.status === 401) {
+          try { localStorage.removeItem('pluma:llave'); } catch (e) { /* Sin almacenamiento */ }
+          return mostrarPrivada('La llave de este navegador ya no es válida. Abre de nuevo tu enlace secreto.');
+        }
+        if (!res.ok) throw new Error(res.status);
+        const [{ eventos }, { orden, nombres }] = await Promise.all([res.json(), titulos()]);
+
+        // Totales por relato
+        const total = {};
+        for (const e of eventos) {
+          total[e.relato] ??= { abierto: 0, completo: 0 };
+          total[e.relato][e.tipo] += e.cuenta;
+        }
+        const ids = [...orden, ...Object.keys(total).filter(id => !orden.includes(id))];
+        document.getElementById('totales').innerHTML = `
+          <table>
+            <thead><tr><th>Relato</th><th>Aperturas</th><th>Completas</th><th>Llegan al final</th></tr></thead>
+            <tbody>${ids.map(id => {
+              const t = total[id] || { abierto: 0, completo: 0 };
+              const pct = t.abierto ? Math.round((100 * t.completo) / t.abierto) + ' %' : '—';
+              return `<tr><td>${esc(nombres[id] || id)}</td><td>${num(t.abierto)}</td><td>${num(t.completo)}</td><td>${pct}</td></tr>`;
+            }).join('')}</tbody>
+          </table>`;
+
+        // Aperturas por día (últimos 14 días, el más reciente arriba)
+        const dias = [];
+        for (let i = 0; i < 14; i++) dias.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+        const celda = (fecha, id) => eventos.filter(e => e.fecha === fecha && e.relato === id && e.tipo === 'abierto').reduce((s, e) => s + e.cuenta, 0);
+        const fmt = f => new Date(f + 'T12:00:00Z').toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
+        document.getElementById('diario').innerHTML = `
+          <table>
+            <thead><tr><th>Día</th>${ids.map(id => `<th>${esc(nombres[id] || id)}</th>`).join('')}</tr></thead>
+            <tbody>${dias.map(f => `<tr><td>${fmt(f)}</td>${ids.map(id => `<td>${num(celda(f, id))}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+          <p class="nota" style="margin-top: 0.8rem;">Aperturas por día (fechas en hora UTC).</p>`;
+      } catch (e) {
+        document.getElementById('totales').innerHTML = '<p class="nota">No se pudieron cargar las cifras. Recarga la página para intentarlo de nuevo.</p>';
+      }
+    }
+    cargar();
+  </script>
+</body>
+</html>

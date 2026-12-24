@@ -88,6 +88,36 @@ function esc(texto) {
 const formatear = texto => esc(texto).replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
 // ==========================================
+// CONTADOR DE LECTURAS (el servidor está en contador/; las cifras, en estadisticas.html)
+// Cuenta como mucho una apertura y una lectura completa por relato, navegador y día.
+// No usa cookies ni envía datos del lector: solo el id del relato y el tipo de evento.
+// ==========================================
+const CONTADOR_URL = 'https://pluma-contador.cesar-cor-itu.workers.dev';
+const SITIO_PUBLICADO = 'fxapollo.github.io';
+
+// El navegador del autor guarda su llave al abrir el enlace secreto de estadisticas.html
+function esAutor() {
+  try { return Boolean(localStorage.getItem('pluma:llave')); } catch (e) { return false; }
+}
+
+function contar(relato, tipo) {
+  if (!CONTADOR_URL || location.hostname !== SITIO_PUBLICADO) return; // Las pruebas locales no cuentan
+  if (esAutor()) return; // Las visitas del autor no cuentan
+  const clave = `contado:${relato}:${tipo}`;
+  const hoy = new Date().toISOString().slice(0, 10);
+  try {
+    if (localStorage.getItem(clave) === hoy) return;
+    localStorage.setItem(clave, hoy);
+  } catch (e) { /* Sin almacenamiento: se cuenta igual */ }
+  fetch(`${CONTADOR_URL}/evento`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ relato, tipo }),
+    keepalive: true
+  }).catch(() => { /* Si el contador falla, la lectura sigue igual */ });
+}
+
+// ==========================================
 // 2. MOTOR DE NAVEGACIÓN, NAVBAR Y AUDIO
 // ==========================================
 const TITULO_SITIO = 'La Pluma del Fénix';
@@ -105,6 +135,7 @@ let relatoActual = null;
 let fadeInterval = null;
 let observer = null;
 let imgObserver = null;
+let finObserver = null;
 let ultimoScroll = 0;
 
 // ---------- Comodidad de lectura ----------
@@ -227,6 +258,7 @@ function mostrarMenu() {
   ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.add('oculto'));
   document.getElementById('vista-lector').classList.add('oculto');
   document.getElementById('vista-menu').classList.remove('oculto');
+  document.getElementById('link-estadisticas').classList.toggle('oculto', !esAutor());
   if (veniaDeLectura) {
     const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: sinMovimiento ? 'instant' : 'smooth' });
@@ -245,6 +277,7 @@ function mostrarRelato(relato) {
 
   document.getElementById('navbar').classList.remove('nav-oculta');
   document.getElementById('vista-menu').classList.add('oculto');
+  document.getElementById('link-estadisticas').classList.add('oculto');
   ['btn-volver', 'control-letra', 'barra-progreso'].forEach(i => document.getElementById(i).classList.remove('oculto'));
 
   const lector = document.getElementById('vista-lector');
@@ -299,9 +332,20 @@ function mostrarRelato(relato) {
 
   document.querySelectorAll('.ilustracion-escena').forEach(img => imgObserver.observe(img));
 
+  // Lectura completa: cuando el lector llega al pie del relato
+  if (finObserver) finObserver.disconnect();
+  finObserver = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting) && relatoActual === relato.id) {
+      contar(relato.id, 'completo');
+      finObserver.disconnect();
+    }
+  });
+  finObserver.observe(lector.querySelector('.pie-relato'));
+
   const primera = document.querySelector('.escena');
   if (primera) activarEscena(primera);
   actualizarProgreso();
+  contar(relato.id, 'abierto');
 }
 
 async function compartirRelato() {

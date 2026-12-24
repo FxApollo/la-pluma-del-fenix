@@ -17,6 +17,8 @@ Cada relato tiene su propio enlace, por ejemplo `https://fxapollo.github.io/la-p
 | `index.html`, `style.css`, `app.js` | La página y su funcionamiento |
 | `compartir.jpg` | La imagen que aparece al compartir el enlace |
 | `404.html` | La página que se muestra cuando un enlace no existe |
+| `estadisticas.html` | Tus cifras de lectura (no aparece en el menú) |
+| `contador/` | El contador de lecturas, que corre en Cloudflare |
 
 ## Cómo añadir un relato
 
@@ -73,6 +75,22 @@ Para cambiarla, edita la sección «Las piezas» de ese archivo y genérala de n
 
 ```
 node herramientas/componer-musica.mjs
+```
+
+## Contador de lecturas
+
+Las cifras se ven en tu enlace secreto, `https://fxapollo.github.io/la-pluma-del-fenix/estadisticas.html#llave=…`
+
+- Cuenta cuántas veces se abre cada relato y cuántas veces alguien llega al final.
+- Las cifras son privadas: se ven solo en los navegadores donde abriste tu enlace secreto (`estadisticas.html#llave=…`). En esos navegadores aparece el botón «Estadísticas» en el menú y tus visitas no se cuentan.
+- Cada navegador cuenta como mucho una vez al día por relato. Las visitas desde tu computadora con el servidor local no cuentan.
+- Para cambiar la llave: `cd contador && npx wrangler secret put LLAVE_CIFRAS`. El enlace anterior deja de funcionar.
+- No usa cookies ni guarda nada sobre los lectores: solo totales por día.
+- El servidor es un Cloudflare Worker con una base de datos D1 (`contador/`). Para publicar cambios:
+
+```
+cd contador
+npx wrangler deploy
 ```
 
 ## Créditos

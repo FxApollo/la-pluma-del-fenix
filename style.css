@@ -163,6 +163,9 @@ header.nav-oculta {
   transition: all 0.3s ease;
 }
 
+.btn-pill { text-decoration: none; }
+.texto-corto { display: none; }
+
 .btn-pill:hover {
   border-color: var(--accent);
   color: var(--accent);
@@ -374,6 +377,9 @@ button:focus-visible {
   #btn-volver:not(.oculto) + .marca { display: none; }
   /* Sin espacio para el título de la pista mientras se lee */
   #pista-actual:has(+ #control-letra:not(.oculto)) { display: none; }
+  #pista-actual:has(~ #link-estadisticas:not(.oculto)) { display: none; }
+  .texto-largo { display: none; }
+  .texto-corto { display: inline; }
   .controles { min-width: 0; }
   #pista-actual { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .btn-pill { flex-shrink: 0; white-space: nowrap; padding: 0.6rem 0.9rem; }
